@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV Billing App</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <h1>CSV Billing + Stripe Checkout</h1>
+        <p>Upload a CSV exported from Numbers, generate invoices from visit dates, and email customers a credit-card payment link.</p>
+      </div>
+    </header>
+
+    <section class="card controls">
+      <div class="grid grid-3">
+        <label>
+          <span>CSV File</span>
+          <input id="csvFile" type="file" accept=".csv" />
+        </label>
+        <label>
+          <span>Default service name</span>
+          <input id="defaultServiceName" type="text" value="Service Visit" />
+        </label>
+        <label>
+          <span>Tax rate (%)</span>
+          <input id="taxRate" type="number" min="0" step="0.01" value="0" />
+        </label>
+      </div>
+      <div class="grid grid-3">
+        <label>
+          <span>Invoice prefix</span>
+          <input id="invoicePrefix" type="text" value="INV" />
+        </label>
+        <label>
+          <span>Currency</span>
+          <select id="currency">
+            <option value="USD">USD</option>
+            <option value="CAD">CAD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+          </select>
+        </label>
+        <div class="button-wrap">
+          <button id="parseBtn">Generate Invoices</button>
+        </div>
+      </div>
+      <p class="hint">Expected columns: <code>Item price</code>, <code>Client name</code>, <code>Client email</code>, <code>Client address</code>, and one or more <code>Visit Date</code> columns. Cells with <code>Skip</code> are ignored.</p>
+      <div id="status" class="status"></div>
+    </section>
+
+    <section>
+      <div id="invoiceList" class="invoice-list"></div>
+    </section>
+  </div>
+
+  <template id="invoiceTemplate">
+    <article class="card invoice-card">
+      <div class="invoice-header">
+        <div>
+          <h2 class="client-name"></h2>
+          <p class="client-meta"></p>
+          <p class="client-address"></p>
+        </div>
+        <div class="invoice-actions">
+          <div class="totals-box"></div>
+          <button class="preview-btn secondary">Preview</button>
+          <button class="checkout-btn secondary">Create Checkout Link</button>
+          <button class="email-btn">Email Invoice</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Service Date</th>
+              <th>Description</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody class="invoice-lines"></tbody>
+        </table>
+      </div>
+      <div class="response-box"></div>
+    </article>
+  </template>
+
+  <dialog id="previewDialog">
+    <div id="previewContent"></div>
+    <div class="dialog-actions">
+      <button id="printBtn">Print / Save PDF</button>
+      <button id="closePreviewBtn" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
